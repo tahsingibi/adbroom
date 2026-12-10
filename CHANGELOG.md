@@ -11,7 +11,7 @@
 - Genel sayfasına site/GitHub/X bağlantıları ve Buy Me a Coffee destek kartı eklendi. Görünüm seçici kaldırıldı; arayüz her zaman koyu.
 
 ### Web sitesi ve depo
-- `site/` altında adbroom.sungur.dev landing sayfası: uygulamanın birebir kumanda ve panel çizimi, tüm ekran boyutlarına uyumlu yerleşim. İndirme düğmeleri son Mac ve launcher sürümünü GitHub'dan kendisi bulur.
+- adbroom.sungur.dev landing sayfası yenilendi: uygulamanın birebir kumanda ve panel çizimi, tüm ekran boyutlarına uyumlu yerleşim. İndirme düğmeleri son Mac ve launcher sürümünü GitHub'dan kendisi bulur.
 - Yayın betiği sabit adlı `ADBroom.dmg` kopyasını da yükler. README'ler sadeleştirildi.
 
 ### English

@@ -22,4 +22,4 @@ The Mac DMG has no APK or Android build dependency. It is ad-hoc signed; notariz
 
 ## Website
 
-`site/` is the static landing page for adbroom.sungur.dev (no build step). Its download buttons read the newest Mac and launcher assets from the GitHub API and fall back to each repository's `releases/latest` page, so a new release needs no site change. Icons in `site/assets` and `Resources/icon-1024.png` come from `swift scripts/make-icon.swift <out.png> [pixels]`.
+The landing page for adbroom.sungur.dev is kept outside this repository. Its download buttons read the newest Mac and launcher assets from the GitHub API and fall back to each repository's `releases/latest` page, so a new release needs no site change. `Resources/icon-1024.png` comes from `swift scripts/make-icon.swift <out.png> [pixels]`.

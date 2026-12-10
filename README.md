@@ -104,7 +104,6 @@ build/updates-tests          # --live: GitHub'a karşı canlı kontrol
 | `Resources` | uygulama ikonu |
 | `Tests` | güncelleme/indirme ve launcher protokol testleri |
 | `scripts` | ikon üretici, yayın betikleri |
-| `site` | adbroom.sungur.dev landing sayfası (statik, derleme yok) |
 | `docs` | [yayın rehberi](docs/RELEASING.md) |
 
 **Sürüm yayınlamak:** `VERSION`, `BUILD_NUMBER` ve `CHANGELOG.md`'yi güncelle, `main`'i gönder, sonra

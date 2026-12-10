@@ -104,7 +104,6 @@ build/updates-tests          # --live: check against GitHub
 | `Resources` | app icon |
 | `Tests` | update/download and launcher protocol tests |
 | `scripts` | icon generator, release scripts |
-| `site` | adbroom.sungur.dev landing page (static, no build) |
 | `docs` | [release guide](docs/RELEASING.md) |
 
 **Releasing:** update `VERSION`, `BUILD_NUMBER` and `CHANGELOG.md`, push `main`, then run
