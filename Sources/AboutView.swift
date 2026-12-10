@@ -15,25 +15,21 @@ struct GeneralView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 14) {
                 RoomHeader(title: L("Her şey yerli yerinde.", "Everything in its place."), subtitle: L("ADBroom hakkında, cihazın ve güncellemeler.", "About ADBroom, your device and updates."), eyebrow: L("GENEL", "GENERAL"))
                 RoomCard(L("Hakkında", "About"), icon: "info.circle") {
-                    HStack(spacing: 20) {
-                        Image(nsImage: RoomArtwork.icon).resizable().frame(width: 84, height: 84)
-                        VStack(alignment: .leading, spacing: 7) {
-                            Text("ADBroom").font(.system(size: 26, weight: .bold, design: .rounded))
-                            Text(L("Android TV'n için daha iyi bir çalışma alanı.", "A better workspace for your Android TV.")).font(.callout).foregroundStyle(.secondary)
+                    HStack(spacing: 14) {
+                        Image(nsImage: RoomArtwork.icon).resizable().interpolation(.high).frame(width: 60, height: 60)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("ADBroom").font(.system(size: 18, weight: .semibold))
+                            Text(L("Android TV'n için native çalışma alanı.", "A native workspace for your Android TV.")).font(.callout).foregroundStyle(.secondary)
                             RoomBadge(text: "v\(updates.currentVersion) · " + L("Derleme \(updates.build)", "Build \(updates.build)"))
                         }
                         Spacer(minLength: 0)
                     }
+                    LinkRow()
+                    SupportCard()
                     Divider()
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), alignment: .leading)], alignment: .leading, spacing: 12) {
-                        Link(destination: URL(string: "https://sungur.dev")!) { Label("Tahsin Sungur", systemImage: "person.crop.circle") }
-                        Link(destination: URL(string: "https://x.com/tahsingibi")!) { Label("X / tahsingibi", systemImage: "at") }
-                        Link(destination: URL(string: "https://sungur.dev")!) { Label("sungur.dev", systemImage: "globe") }
-                        Link(destination: URL(string: "https://github.com/tahsingibi/adbroom")!) { Label("GitHub", systemImage: "chevron.left.forwardslash.chevron.right") }
-                    }.font(.callout)
                     Text(L("Mac uygulaması ve TV launcher'ı bağımsızdır. İhtiyacın olanı indir.", "The Mac companion and TV launcher are independent. Download what you need.")).font(.caption).foregroundStyle(.secondary)
                     HStack(spacing: 12) {
                         Link(destination: UpdateClient.macReleasesURL) { Label(L("Mac yayınları", "Mac releases"), systemImage: "laptopcomputer") }.buttonStyle(.bordered)

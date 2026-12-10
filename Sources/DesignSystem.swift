@@ -10,35 +10,50 @@ enum RoomArtwork {
 }
 
 enum RoomTheme {
-    static let accent = Color(red: 0.35, green: 0.40, blue: 0.96)
-    static let canvas = Color(nsColor: .underPageBackgroundColor)
-    static let surface = Color(nsColor: .controlBackgroundColor)
-    static let line = Color.primary.opacity(0.075)
+    /// The icon's mint, deepened so white text on prominent buttons stays readable.
+    static let accent = Color(red: 0.12, green: 0.66, blue: 0.42)
+    static let canvas = dynamic(light: NSColor(srgbRed: 0.965, green: 0.965, blue: 0.972, alpha: 1),
+                                dark: NSColor(srgbRed: 0.085, green: 0.09, blue: 0.10, alpha: 1))
+    static let surface = dynamic(light: .white,
+                                 dark: NSColor(srgbRed: 0.125, green: 0.13, blue: 0.145, alpha: 1))
+    static let line = Color.primary.opacity(0.07)
+    static let coffee = Color(red: 1, green: 0.867, blue: 0)
+    static let radius: CGFloat = 13
+
+    private static func dynamic(light: NSColor, dark: NSColor) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
+        })
+    }
 }
 
 struct RoomHeader: View {
     let title: String
     let subtitle: String
-    var eyebrow: String = "ADBROOM"
+    /// Kept for call sites; the toolbar already names the page, so it is not drawn.
+    var eyebrow: String = ""
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Text(eyebrow).font(.system(size: 10, weight: .bold)).tracking(1.8).foregroundStyle(RoomTheme.accent)
-            Text(title).font(.system(size: 28, weight: .bold, design: .rounded)).tracking(-0.6)
-            Text(subtitle).font(.system(size: 13)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title).font(.system(size: 20, weight: .semibold)).tracking(-0.3)
+            Text(subtitle).font(.system(size: 12)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 struct RoomSurface: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
     func body(content: Content) -> some View {
-        content.background(RoomTheme.surface, in: RoundedRectangle(cornerRadius: 18))
-            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(RoomTheme.line))
+        let shape = RoundedRectangle(cornerRadius: RoomTheme.radius, style: .continuous)
+        content.background(RoomTheme.surface, in: shape)
+            .overlay(shape.strokeBorder(RoomTheme.line))
+            .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.04), radius: 6, y: 2)
     }
 }
 
 struct RoomPage: ViewModifier {
     func body(content: Content) -> some View {
-        content.padding(28).frame(maxWidth: 1120, alignment: .leading)
+        content.padding(.horizontal, 22).padding(.top, 16).padding(.bottom, 22)
+            .frame(maxWidth: 1080, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .top)
     }
 }
@@ -50,10 +65,23 @@ extension View {
 
 struct RoomGroupBoxStyle: GroupBoxStyle {
     func makeBody(configuration: Configuration) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            configuration.label.font(.system(size: 14, weight: .semibold)).foregroundStyle(.primary)
+        VStack(alignment: .leading, spacing: 10) {
+            configuration.label.font(.system(size: 13, weight: .semibold)).foregroundStyle(.primary)
             configuration.content.frame(maxWidth: .infinity, alignment: .leading)
-        }.padding(18).frame(maxWidth: .infinity, alignment: .leading).roomSurface()
+        }.padding(14).frame(maxWidth: .infinity, alignment: .leading).roomSurface()
+    }
+}
+
+/// Small tinted squircle holding an SF Symbol; used in card titles and the sidebar.
+struct RoomGlyph: View {
+    let icon: String
+    var color: Color = RoomTheme.accent
+    var size: CGFloat = 22
+    var body: some View {
+        Image(systemName: icon).font(.system(size: size * 0.5, weight: .semibold))
+            .foregroundStyle(color).frame(width: size, height: size)
+            .background(color.opacity(0.13), in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 
@@ -65,11 +93,13 @@ struct RoomCard<Content: View>: View {
         self.title = title; self.icon = icon; self.content = content()
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Label(title, systemImage: icon).font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.primary).labelStyle(.titleAndIcon)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                RoomGlyph(icon: icon)
+                Text(title).font(.system(size: 13, weight: .semibold))
+            }
             content
-        }.padding(20).frame(maxWidth: .infinity, alignment: .leading).roomSurface()
+        }.padding(14).frame(maxWidth: .infinity, alignment: .leading).roomSurface()
     }
 }
 
@@ -95,7 +125,8 @@ struct RoomSearch: View {
                 Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
                     .buttonStyle(.plain).help(L("Aramayı temizle", "Clear search"))
             }
-        }.padding(10).background(.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 10))
+        }.padding(.horizontal, 10).padding(.vertical, 7)
+            .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
     }
 }
 
@@ -103,9 +134,9 @@ struct RoomAppIcon: View {
     var icon = "app.fill"
     var color: Color = RoomTheme.accent
     var body: some View {
-        Image(systemName: icon).font(.system(size: 18, weight: .medium))
-            .foregroundStyle(color).frame(width: 42, height: 42)
-            .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
+        Image(systemName: icon).font(.system(size: 14, weight: .medium))
+            .foregroundStyle(color).frame(width: 32, height: 32)
+            .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             .accessibilityHidden(true)
     }
 }
@@ -119,8 +150,9 @@ struct RoomKeyStyle: ButtonStyle {
         configuration.label
             .opacity(isEnabled ? 1 : 0.4)
             .foregroundStyle(prominent ? Color.white : Color.primary)
-            .background(prominent ? color : Color.primary.opacity(configuration.isPressed ? 0.12 : 0.055), in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(RoomTheme.line))
+            .background(prominent ? color : Color.primary.opacity(configuration.isPressed ? 0.12 : 0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(prominent ? Color.clear : RoomTheme.line))
+            .brightness(prominent && configuration.isPressed ? -0.06 : 0)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
     }

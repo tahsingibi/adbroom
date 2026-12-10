@@ -1,101 +1,201 @@
 import SwiftUI
 
+// Launcher preferences use custom rows instead of a grouped Form: the native Form sized
+// itself past the window height inside a sheet and broke the layout.
+
+/// A titled group of setting rows inside one surface, separated by hairlines.
+struct RoomSettingsGroup<Content: View>: View {
+    let title: String
+    let content: Content
+    init(_ title: String, @ViewBuilder content: () -> Content) {
+        self.title = title; self.content = content()
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary).padding(.leading, 4)
+            VStack(spacing: 0) { content }
+                .padding(.horizontal, 12)
+                .roomSurface()
+        }
+    }
+}
+
+/// One row: label on the left, control on the right, hairline below (except the last row).
+struct RoomSettingRow<Control: View>: View {
+    let title: String
+    var last = false
+    let control: Control
+    init(_ title: String, last: Bool = false, @ViewBuilder control: () -> Control) {
+        self.title = title; self.last = last; self.control = control()
+    }
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Text(title).font(.system(size: 12.5))
+                Spacer(minLength: 12)
+                control
+            }
+            .frame(minHeight: 34)
+            if !last { Divider().opacity(0.6) }
+        }
+    }
+}
+
+struct RoomSwitch: View {
+    let title: String
+    @Binding var isOn: Bool
+    var last = false
+    var body: some View {
+        RoomSettingRow(title, last: last) {
+            Toggle("", isOn: $isOn).labelsHidden().toggleStyle(.switch).controlSize(.mini).tint(RoomTheme.accent)
+        }
+    }
+}
+
+/// Compact segmented choice built from plain buttons, so it sizes to its content.
+struct RoomSegments<Value: Hashable>: View {
+    @Binding var selection: Value
+    let options: [(Value, String)]
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(options, id: \.0) { value, title in
+                let on = selection == value
+                Button { selection = value } label: {
+                    Text(title).font(.system(size: 11.5, weight: on ? .semibold : .regular))
+                        .foregroundStyle(on ? Color.white : Color.primary)
+                        .padding(.horizontal, 9).frame(height: 22)
+                        .background(on ? RoomTheme.accent : Color.clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .contentShape(Rectangle())
+                }.buttonStyle(.plain)
+                .accessibilityAddTraits(on ? [.isSelected] : [])
+            }
+        }
+        .padding(2)
+        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+    }
+}
+
+/// Header + scrolling body + footer, sized to stay inside the main window.
+struct RoomSheet<Content: View>: View {
+    let title: String
+    let subtitle: String
+    var width: CGFloat = 520
+    var height: CGFloat = 560
+    let content: Content
+    @Environment(\.dismiss) private var dismiss
+    init(_ title: String, subtitle: String, width: CGFloat = 520, height: CGFloat = 560, @ViewBuilder content: () -> Content) {
+        self.title = title; self.subtitle = subtitle; self.width = width; self.height = height; self.content = content()
+    }
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.system(size: 15, weight: .semibold))
+                Text(subtitle).font(.system(size: 11.5)).foregroundStyle(.secondary).lineLimit(2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20).padding(.vertical, 14)
+            Divider()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) { content }
+                    .padding(20)
+            }
+            Divider()
+            HStack {
+                Text(L("Değişiklikler taslakta kalır; TV'ye kaydet ile uygulanır.", "Changes stay in your draft; apply with Save to TV."))
+                    .font(.system(size: 11)).foregroundStyle(.secondary)
+                Spacer()
+                Button(L("Tamam", "Done")) { dismiss() }
+                    .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+            }
+            .padding(.horizontal, 20).padding(.vertical, 12)
+        }
+        .frame(width: width, height: height)
+        .background(RoomTheme.canvas)
+    }
+}
+
 struct LauncherPreferencesView: View {
     @Binding var configuration: LauncherConfiguration
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            RoomHeader(title: L("Görünüm ve modüller", "Appearance & modules"), subtitle: L("Ana ekranını sana göre ayarla.", "Make your home screen feel like yours."), eyebrow: "LAUNCHER")
-            Text(L("Değişiklikler taslak olarak tutulur. Kapatınca ana ekrandaki TV'ye kaydet düğmesiyle uygula.",
-                   "Changes stay in your draft. Close this panel, then use Save to TV to apply them."))
-                .font(.callout).foregroundStyle(.secondary)
-            Form {
-                SwiftUI.Section(L("Ana ekran ve görünüm", "Home and appearance")) {
-                    TextField(L("Profil adı", "Profile name"), text: $configuration.profileName)
-                    Picker(L("Düzen", "Layout"), selection: $configuration.layout) {
-                        Text(L("Izgara", "Grid")).tag("grid")
-                        Text(L("Yatay sıra", "Horizontal row")).tag("row")
-                    }
-                    Picker(L("Sütun sayısı", "Columns"), selection: $configuration.columns) {
-                        ForEach(4...8, id: \.self) { Text("\($0)").tag($0) }
-                    }
-                    Picker(L("Arka plan", "Background"), selection: $configuration.theme) {
-                        Text(L("Gece", "Midnight")).tag("midnight")
-                        Text(L("Orman", "Forest")).tag("forest")
-                        Text(L("Sıcak", "Warm")).tag("warm")
-                    }
-                    Picker(L("Vurgu rengi", "Accent color"), selection: $configuration.accent) {
-                        Text(L("Adaçayı", "Sage")).tag("sage")
-                        Text(L("Mavi", "Blue")).tag("blue")
-                        Text(L("Kehribar", "Amber")).tag("amber")
-                    }
-                    Picker(L("Kart görünümü", "Card style"), selection: $configuration.cardStyle) {
-                        Text(L("İkon", "Icon")).tag("icon")
-                        Text(L("TV görseli", "TV banner")).tag("banner")
-                    }
-                    Picker(L("Launcher dili", "Launcher language"), selection: $configuration.language) {
-                        Text(L("TV dili", "TV language")).tag("system")
-                        Text("Türkçe").tag("tr")
-                        Text("English").tag("en")
-                    }
-                    Toggle(L("Uygulama adlarını göster", "Show app names"), isOn: $configuration.showLabels)
-                    Toggle(L("Son odaklanan uygulamayı hatırla", "Remember focused app"), isOn: $configuration.rememberFocus)
-                    Toggle(L("Telefon / sideload uygulamalarını göster", "Show phone / sideloaded apps"), isOn: $configuration.showSideloaded)
+        RoomSheet(L("Görünüm ve modüller", "Appearance & modules"),
+                  subtitle: L("Ana ekranını sana göre ayarla.", "Make your home screen feel like yours."),
+                  width: 540, height: 580) {
+            RoomSettingsGroup(L("Ana ekran", "Home screen")) {
+                RoomSettingRow(L("Profil adı", "Profile name")) {
+                    TextField("", text: $configuration.profileName).textFieldStyle(.roundedBorder).controlSize(.small).frame(width: 200)
                 }
-                SwiftUI.Section(L("Modüller", "Modules")) {
-                    Toggle(L("Favori rafı", "Favorites shelf"), isOn: $configuration.showFavorites)
-                    Toggle(L("Saat", "Clock"), isOn: $configuration.showClock)
-                    Toggle(L("24 saat biçimi", "24-hour clock"), isOn: $configuration.use24Hour)
-                    Toggle(L("Tarih", "Date"), isOn: $configuration.showDate)
-                    Toggle(L("Ağ durumu", "Network status"), isOn: $configuration.showNetwork)
-                    Toggle(L("Canlı TV / HDMI girişleri", "Live TV / HDMI inputs"), isOn: $configuration.showInputs)
-                    Toggle(L("Bağlı olmayan HDMI girişlerini gizle", "Hide disconnected HDMI inputs"), isOn: $configuration.hideDisconnectedInputs)
-                    Toggle(L("Son medya", "Last media"), isOn: $configuration.showMedia)
-                    Text(L("Medya için bildirim erişimini TV'de kendin açmalısın. Duvar kâğıdı ve ebeveyn PIN'i TV'nin Launcher ayarlarından yönetilir.",
-                           "Enable notification access on the TV for media. Manage custom wallpaper and parental PIN in the TV's Launcher settings."))
-                        .font(.caption).foregroundStyle(.secondary)
+                RoomSettingRow(L("Düzen", "Layout")) {
+                    RoomSegments(selection: $configuration.layout, options: [("grid", L("Izgara", "Grid")), ("row", L("Yatay sıra", "Row"))])
                 }
-            }.formStyle(.grouped).scrollContentBackground(.hidden)
-            HStack {
-                Spacer()
-                Button(L("Tamam", "Done")) { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
+                RoomSettingRow(L("Sütun", "Columns")) {
+                    RoomSegments(selection: $configuration.columns, options: (4...8).map { ($0, "\($0)") })
+                }
+                RoomSettingRow(L("Kart", "Cards")) {
+                    RoomSegments(selection: $configuration.cardStyle, options: [("icon", L("İkon", "Icon")), ("banner", L("TV görseli", "Banner"))])
+                }
+                RoomSettingRow(L("Dil", "Language"), last: true) {
+                    RoomSegments(selection: $configuration.language, options: [("system", L("TV dili", "TV")), ("tr", "Türkçe"), ("en", "English")])
+                }
             }
-        }.padding(24).frame(width: 600, height: 720).background(RoomTheme.canvas)
+            RoomSettingsGroup(L("Görünüm", "Appearance")) {
+                RoomSettingRow(L("Arka plan", "Background")) {
+                    RoomSegments(selection: $configuration.theme, options: [("midnight", L("Gece", "Midnight")), ("forest", L("Orman", "Forest")), ("warm", L("Sıcak", "Warm"))])
+                }
+                RoomSettingRow(L("Vurgu", "Accent")) {
+                    RoomSegments(selection: $configuration.accent, options: [("sage", L("Adaçayı", "Sage")), ("blue", L("Mavi", "Blue")), ("amber", L("Kehribar", "Amber"))])
+                }
+                RoomSwitch(title: L("Uygulama adlarını göster", "Show app names"), isOn: $configuration.showLabels)
+                RoomSwitch(title: L("Son odaklanan uygulamayı hatırla", "Remember focused app"), isOn: $configuration.rememberFocus)
+                RoomSwitch(title: L("Telefon / sideload uygulamaları", "Phone / sideloaded apps"), isOn: $configuration.showSideloaded, last: true)
+            }
+            RoomSettingsGroup(L("Modüller", "Modules")) {
+                RoomSwitch(title: L("Favori rafı", "Favorites shelf"), isOn: $configuration.showFavorites)
+                RoomSwitch(title: L("Saat", "Clock"), isOn: $configuration.showClock)
+                RoomSwitch(title: L("24 saat biçimi", "24-hour clock"), isOn: $configuration.use24Hour)
+                RoomSwitch(title: L("Tarih", "Date"), isOn: $configuration.showDate)
+                RoomSwitch(title: L("Ağ durumu", "Network status"), isOn: $configuration.showNetwork)
+                RoomSwitch(title: L("Canlı TV / HDMI girişleri", "Live TV / HDMI inputs"), isOn: $configuration.showInputs)
+                RoomSwitch(title: L("Bağlı olmayan HDMI girişlerini gizle", "Hide disconnected HDMI inputs"), isOn: $configuration.hideDisconnectedInputs)
+                RoomSwitch(title: L("Son medya", "Last media"), isOn: $configuration.showMedia, last: true)
+            }
+            Text(L("Medya için bildirim erişimini TV'de kendin açmalısın. Duvar kâğıdı ve ebeveyn PIN'i TV'nin Launcher ayarlarından yönetilir.",
+                   "Enable notification access on the TV for media. Manage custom wallpaper and parental PIN in the TV's Launcher settings."))
+                .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 
 struct LauncherAppPreferencesView: View {
     let app: LauncherApp
     @Binding var configuration: LauncherConfiguration
-    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack(spacing: 14) {
-                RoomAppIcon()
-                RoomHeader(title: app.label, subtitle: app.package, eyebrow: L("UYGULAMA TERCİHLERİ", "APP PREFERENCES"))
-            }
-            Form {
-                SwiftUI.Section(L("Kişiselleştir", "Personalize")) {
-                    TextField(L("Görünen ad", "Display name"), text: Binding(
+        RoomSheet(app.label, subtitle: app.package, width: 460, height: 380) {
+            RoomSettingsGroup(L("Kişiselleştir", "Personalize")) {
+                RoomSettingRow(L("Görünen ad", "Display name")) {
+                    TextField(app.label, text: Binding(
                         get: { configuration.labels[app.package] ?? "" },
                         set: { configuration.labels[app.package] = $0.isEmpty ? nil : $0 }))
-                    TextField(L("Koleksiyon", "Collection"), text: Binding(
+                        .textFieldStyle(.roundedBorder).controlSize(.small).frame(width: 190)
+                }
+                RoomSettingRow(L("Koleksiyon", "Collection"), last: true) {
+                    TextField(L("Yok", "None"), text: Binding(
                         get: { configuration.groups[app.package] ?? "" },
                         set: { configuration.groups[app.package] = $0.isEmpty ? nil : $0 }))
-                    Text(L("Özgün adı kullanmak veya koleksiyonu kaldırmak için boş bırak.", "Leave empty to keep the original name or remove the collection.")).font(.caption).foregroundStyle(.secondary)
+                        .textFieldStyle(.roundedBorder).controlSize(.small).frame(width: 190)
                 }
-                SwiftUI.Section(L("Ana ekranda", "On the home screen")) {
-                    Toggle(L("Favorilere ekle", "Add to favorites"), isOn: Binding(
-                        get: { configuration.favorites.contains(app.package) },
-                        set: { if $0 != configuration.favorites.contains(app.package) { configuration.toggle(app.package, favorite: true) } }))
-                    Toggle(L("Uygulamayı gizle", "Hide app"), isOn: Binding(
-                        get: { configuration.hidden.contains(app.package) },
-                        set: { if $0 != configuration.hidden.contains(app.package) { configuration.toggle(app.package, favorite: false) } }))
-                }
-            }.formStyle(.grouped).scrollContentBackground(.hidden)
-            Text(L("Tercihler TV'ye kaydet ile uygulanır. Gizlemek uygulamayı TV'den silmez.", "Apply with Save to TV. Hiding does not uninstall the app.")).font(.caption).foregroundStyle(.secondary)
-            HStack { Spacer(); Button(L("Tamam", "Done")) { dismiss() }.buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction) }
-        }.padding(24).frame(width: 520, height: 480).background(RoomTheme.canvas)
+            }
+            RoomSettingsGroup(L("Ana ekranda", "On the home screen")) {
+                RoomSwitch(title: L("Favorilere ekle", "Add to favorites"), isOn: Binding(
+                    get: { configuration.favorites.contains(app.package) },
+                    set: { if $0 != configuration.favorites.contains(app.package) { configuration.toggle(app.package, favorite: true) } }))
+                RoomSwitch(title: L("Uygulamayı gizle", "Hide app"), isOn: Binding(
+                    get: { configuration.hidden.contains(app.package) },
+                    set: { if $0 != configuration.hidden.contains(app.package) { configuration.toggle(app.package, favorite: false) } }), last: true)
+            }
+            Text(L("Boş bırakılan alan özgün adı kullanır. Gizlemek uygulamayı TV'den silmez.", "Empty fields keep the original. Hiding does not uninstall the app."))
+                .font(.system(size: 11)).foregroundStyle(.secondary)
+        }
     }
 }

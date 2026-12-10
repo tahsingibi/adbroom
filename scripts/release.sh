@@ -16,6 +16,9 @@ if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; the
 NOTES="$(mktemp "${TMPDIR:-/tmp}/adbroom-mac-notes.XXXXXX")"
 trap 'rm -f "$NOTES"' EXIT
 python3 scripts/release-notes.py "$VERSION" > "$NOTES"
-ARGS=("$TAG" "dist/ADBroom-$VERSION.dmg" "dist/ADBroom-$VERSION.dmg.sha256" --repo tahsingibi/adbroom --title "ADBroom for macOS $VERSION" --notes-file "$NOTES" --target "$COMMIT")
+# Sabit adlı kopya: site ve README releases/latest/download/ADBroom.dmg ile hep son sürümü indirir.
+# Güncelleyici yalnızca "ADBroom-<sürüm>.dmg" adlarını okur; bu kopyayı görmez.
+cp "dist/ADBroom-$VERSION.dmg" dist/ADBroom.dmg
+ARGS=("$TAG" "dist/ADBroom-$VERSION.dmg" "dist/ADBroom-$VERSION.dmg.sha256" dist/ADBroom.dmg --repo tahsingibi/adbroom --title "ADBroom for macOS $VERSION" --notes-file "$NOTES" --target "$COMMIT")
 [[ "$MODE" == --draft ]] && ARGS+=(--draft)
 gh release create "${ARGS[@]}"

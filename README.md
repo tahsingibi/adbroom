@@ -1,83 +1,120 @@
-<p align="center"><img src="Resources/icon-1024.png" width="128" alt="ADBroom"></p>
-<h1 align="center">ADBroom Mac</h1>
-<p align="center">Android TV'n için native çalışma alanı.<br><b>Türkçe</b> · <a href="README.en.md">English</a></p>
+<p align="center">
+  <img src="Resources/icon-1024.png" width="128" height="128" alt="ADBroom ikonu">
+</p>
 
-[Son sürümü indir](https://github.com/tahsingibi/adbroom/releases/latest) · [Bağımsız TV launcher'ı](https://github.com/tahsingibi/adbroom-launcher) · [Sürüm notları](CHANGELOG.md)
+<h1 align="center">ADBroom</h1>
 
-## Neler yapabilirsin?
+<p align="center">
+  <b>Android TV</b>'ni Mac'ten yönet: kumanda, ekran, uygulamalar ve güvenli debloat.
+</p>
 
-- **Kumanda:** yön, ses, kanal, kaynak, medya, güç ve klavye; bilgisayar kısayollarıyla kontrol.
-- **Ekran:** scrcpy ile sesli/görüntülü izleme, ekran görüntüsü alma ve PNG kaydetme.
-- **Uygulamalar:** APK/split APK yükleme, ad/paket araması, açma/durdurma ve varsayılan ana ekran seçimi.
-- **Launcher:** ayrı GitHub reposundan isteğe bağlı launcher kurma; sıralama, favoriler, özel adlar, koleksiyonlar, gizleme, görünüm/modüller ve JSON yedekleme.
-- **Paketler:** geri alma kayıtları ve kritik paket korumasıyla gereksiz paketleri kapatma/geri açma.
-- **Genel:** Hakkında → Sistem → Güncellemeler sırasıyla tek sayfa. Sistem/Açık/Koyu görünüm ve otomatik güncelleme kontrolü.
-- Türkçe / English; native SwiftUI, tutarlı kartlar/formlar ve kalıcı TV bağlantı paneli.
+<p align="center">
+  <a href="https://github.com/tahsingibi/adbroom/releases/latest"><img src="https://img.shields.io/github/v/release/tahsingibi/adbroom?label=s%C3%BCr%C3%BCm&color=1ea86b" alt="Son sürüm"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-111?logo=apple" alt="macOS 14+">
+  <img src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-111" alt="Universal">
+  <img src="https://img.shields.io/badge/SwiftUI-native-F05138?logo=swift&logoColor=white" alt="SwiftUI">
+</p>
 
-## Kurulum ve TV bağlantısı
+<p align="center">
+  <a href="https://github.com/tahsingibi/adbroom/releases/latest"><b>İndir (DMG)</b></a>
+  &nbsp;·&nbsp; <a href="https://adbroom.sungur.dev">Web sitesi</a>
+  &nbsp;·&nbsp; <a href="https://github.com/tahsingibi/adbroom-launcher">TV Launcher</a>
+  &nbsp;·&nbsp; <b>Türkçe</b> · <a href="README.en.md">English</a>
+</p>
 
-**macOS 14+**, Apple Silicon veya Intel gerekir. [Son sürümden](https://github.com/tahsingibi/adbroom/releases/latest) `ADBroom-<sürüm>.dmg` dosyasını indir, aç ve ADBroom'u Uygulamalar'a taşı. Paket ad-hoc imzalıdır; notarize değildir. macOS **Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç** seçeneğini gösterebilir.
+---
 
-TV araçlarını kur:
+## Özellikler
+- **Kumanda:** yön tuşları, ses, kanal, Kaynak, medya, güç; Mac klavyesinden kısayollar ve TV'ye metin yazma
+- **Ekran:** scrcpy ile TV'yi sesli/görüntülü izleme, kalite seçenekleri, PNG ekran görüntüsü
+- **Uygulamalar:** APK ve bölünmüş APK yükleme, ad/paket araması, açma/durdurma, varsayılan ana ekran seçimi
+- **Güvenli debloat:** gereksiz paketleri yalnızca kapatır (`pm disable-user`), asla silmez; kritik paketler TV'den canlı tespit edilip kilitlenir, her şey tek tıkla geri gelir
+- **Launcher editörü:** [ADBroom Launcher](https://github.com/tahsingibi/adbroom-launcher)'ı kurma/güncelleme; sıralama, favoriler, koleksiyonlar, görünüm ve modüller, JSON yedek
+- **Sistem:** RAM, depolama, önbellek temizleme, yeniden başlatma, TV animasyon hızı
+- **Güncellemeler:** GitHub'dan günlük kontrol; indirilen her paket SHA-256 ile doğrulanır
+- Türkçe ve İngilizce arayüz, Sistem/Açık/Koyu görünüm
 
+## Kurulum
+1. [Son sürümden](https://github.com/tahsingibi/adbroom/releases/latest) DMG'yi indir, ADBroom'u Uygulamalar'a sürükle.
+2. İlk açılışta macOS "açılamıyor" derse: Sistem Ayarları › Gizlilik ve Güvenlik › **Yine de Aç**
+   (ADBroom notarize edilmedi; bir kere yapman yeterli).
+3. TV araçlarını kur:
+   ```sh
+   brew install android-platform-tools scrcpy
+   ```
+
+**TV'de bir kere:**
+- Ayarlar › Cihaz Tercihleri › Hakkında › **Derleme**'ye 7 kez bas
+- Geliştirici seçenekleri › **USB hata ayıklama**'yı (bazı TV'lerde ağ / kablosuz hata ayıklama) aç
+- Mac ve TV aynı ağda olsun. TV'nin IP'sini ADBroom'un sol altındaki kutuya yaz, **Bağlan**'a bas ve TV'deki izni onayla.
+- TV eşleştirme kodu istiyorsa (Android 11+) önce bağlantı simgesiyle eşleştir, sonra TV'nin gösterdiği IP:port'a bağlan.
+
+## Launcher
+ADBroom Launcher ayrı bir üründür; kendi reposu, sürümleri ve APK'sı vardır:
+**[tahsingibi/adbroom-launcher](https://github.com/tahsingibi/adbroom-launcher)**. Mac uygulaması olmadan da çalışır.
+
+ADBroom'da **Launcher** sayfası APK'yı GitHub'dan indirir, SHA-256'yı doğrular ve ADB ile kurar. Editörde düzenleyip
+**TV'ye kaydet** ile uygula. TV bağlı değilken **Genel › Hakkında › Launcher APK indir** dosyayı kaydeder.
+
+<details>
+<summary><b>Kumanda kısayolları</b></summary>
+
+| | |
+|---|---|
+| ← ↑ → ↓ | gezin |
+| Enter | OK |
+| ⌫ | geri |
+| H | ana ekran |
+| Boşluk | oynat / duraklat |
+| = / − | ses |
+| ] / [ | kanal |
+| M | sessiz |
+</details>
+
+<details>
+<summary><b>Neleri yapamıyor?</b></summary>
+
+- Anten, HDMI ve DRM'li içerik izlemede siyah görünür.
+- Zayıf TV'lerde izleme takılabilir; düşük kaliteyi seç. Ses için Android 11+ gerekir.
+- Derin uykudan açma TV'nin Wake-on-LAN desteğine bağlıdır.
+- Bazı fabrika servisleri kapatılsa da yeniden başlayabilir; root olmadan durdurulamaz.
+- Varsayılan ana ekran, HDMI ve medya desteği TV üreticisinin API'lerine bağlıdır.
+</details>
+
+## Geliştirme
 ```sh
-brew install android-platform-tools scrcpy
+./build.sh                         # build/ADBroom.app (universal)
+./build.sh --dmg                   # ayrıca dist/ADBroom-<sürüm>.dmg ve .sha256
+swift scripts/make-icon.swift Resources/icon-1024.png   # ikonu yeniden üret
 ```
 
-TV'de geliştirici seçeneklerini ve USB/ağ/kablosuz hata ayıklamayı aç. TV ve Mac aynı ağdayken IP'yi bağlantı paneline gir; TV'deki izin sorusunu onayla. Eşleştirme kodu istenirse önce bağlantı simgesinden eşleştirme IP:port/koduyla eşleştir, sonra bağlantı IP:port'una bağlan.
-
-## Launcher ayrı bir üründür
-
-Launcher kaynakları, sürümleri, APK'ları ve yayınları kendi reposundadır:
-
-**[tahsingibi/adbroom-launcher](https://github.com/tahsingibi/adbroom-launcher)**
-
-Mac uygulaması olmadan kullanılabilir. Yalnızca TV ana ekranı istiyorsan APK yeterlidir. Bu repo yalnızca Mac uygulamasını derler; DMG'de APK bulunmaz, JDK/Android SDK gerekmez.
-
-**Genel → Hakkında → Launcher APK indir** TV bağlantısı olmadan da dosyayı kaydeder. TV bağlıyken kurulum düğmesi veya **Launcher işlemleri → Launcher'ı güncelle**, kararlı APK'yı kendi reposundan indirir, SHA-256 doğrulamasından sonra ADB ile kurar. Yerel dosyalar için **Uygulamalar → APK yükle** kullanılır. Launcher editöründe sıralamayı/tercihleri düzenleyip **TV'ye kaydet** ile uygula; **Görünüm ve modüller** profili, **Yedek** JSON içe/dışa aktarmayı açar. Varsayılan ana ekran Uygulamalar veya Launcher işlem menüsünden seçilir.
-
-## Klasörler ve derleme
-
-```text
-Sources/          Mac SwiftUI, ADB ve launcher köprüsü
-Resources/        Mac uygulama ikonu
-Tests/            Güncelleme/indirme ve launcher protokol testleri
-scripts/          Mac yayın yardımcıları
-docs/             Yayın rehberi
-VERSION           Mac sürümü
-BUILD_NUMBER      Mac derleme numarası
-build.sh          Yalnızca Mac universal derleme
-build/            ADBroom.app ve derleyici önbelleği (Git dışında)
-dist/             DMG ve SHA-256 (Git dışında)
-```
-
-```sh
-./build.sh          # build/ADBroom.app
-./build.sh --dmg    # ayrıca dist/ADBroom-<sürüm>.dmg ve .sha256
-```
-
-Xcode veya Command Line Tools yeterlidir. Başarısız derleme önceki doğrulanmış uygulamayı korur. Swift önbelleği `build/.module-cache` içindedir. `build/ADBroom.app` veya kurulu `/Applications/ADBroom.app` dosyasını aç.
+Xcode veya Command Line Tools yeterli. Başarısız derleme önceki doğrulanmış uygulamayı korur.
 
 Testler:
-
 ```sh
 mkdir -p build/.module-cache
-swiftc -swift-version 5 -module-cache-path build/.module-cache Sources/L10n.swift Sources/UpdateClient.swift Sources/UpdateModel.swift Sources/LauncherDownload.swift Tests/UpdatesTests.swift -o build/updates-tests
-build/updates-tests          # build/updates-tests --live: GitHub'a karşı canlı kontrol
+swiftc -swift-version 5 -module-cache-path build/.module-cache Sources/L10n.swift Sources/UpdateClient.swift \
+  Sources/UpdateModel.swift Sources/LauncherDownload.swift Tests/UpdatesTests.swift -o build/updates-tests
+build/updates-tests          # --live: GitHub'a karşı canlı kontrol
 ```
 
-[Yayınlama](docs/RELEASING.md)
+| Klasör | İçerik |
+|---|---|
+| `Sources` | SwiftUI uygulaması, ADB bağlantısı, launcher köprüsü |
+| `Resources` | uygulama ikonu |
+| `Tests` | güncelleme/indirme ve launcher protokol testleri |
+| `scripts` | ikon üretici, yayın betikleri |
+| `site` | adbroom.sungur.dev landing sayfası (statik, derleme yok) |
+| `docs` | [yayın rehberi](docs/RELEASING.md) |
 
-## Yayınlar ve güncellemeler
+**Sürüm yayınlamak:** `VERSION`, `BUILD_NUMBER` ve `CHANGELOG.md`'yi güncelle, `main`'i gönder, sonra
+`./scripts/release.sh` (taslak) ya da `./scripts/release.sh --publish`. Betik `ADBroom-<sürüm>.dmg`, sağlama toplamı ve
+sabit adlı `ADBroom.dmg` kopyasını yükler. Site indirme düğmeleri son sürümü GitHub'dan kendisi bulur; yeni sürümde
+siteye dokunmak gerekmez.
 
-Mac güncellemeleri `tahsingibi/adbroom`, launcher APK'ları `tahsingibi/adbroom-launcher` üzerinden gelir. APK, Mac güncellemesi sayılmaz; başka repodan kurulum dosyası kabul edilmez. Kararlı Mac etiketleri `macos-v<sürüm>` biçimindedir; eski `v<sürüm>` Mac etiketleri de desteklenir. **Mac 1.1.0** yeni arayüzü, APK/varsayılan uygulama yönetimini ve bağımsız launcher entegrasyonunu içerir; [sürüm notlarına](CHANGELOG.md) bak.
+## Lisans ve notlar
+- [MIT](LICENSE). Ekran izleme [scrcpy](https://github.com/Genymobile/scrcpy) ile yapılır.
+- TV temizleme akışı [Mert Çobanov'un rehberinden](https://tv.cobanov.dev/) yola çıkar.
+- ADBroom; Google, Android veya TV üreticileriyle bağlantılı değildir. Android ve Android TV, Google LLC'nin markalarıdır.
 
-GitHub CLI ile giriş yaptıktan sonra `./scripts/release.sh` taslak, `./scripts/release.sh --publish` herkese açık DMG/sağlama toplamı yayını oluşturur. Kaynak commit'i tek başına kurulum paketi değildir. Günlük kontrol Genel'den kapatılabilir; indirme/kurulumu kullanıcı başlatır. GitHub'a TV bilgisi veya uygulama listesi gönderilmez.
-
-## Sınırlar ve teşekkürler
-
-DRM, canlı TV ve HDMI siyah görünebilir. Zayıf TV'lerde izleme kalitesini düşürmek gerekebilir; ses için Android 11+ gerekir. Derin uykudan açma Wake-on-LAN desteğine bağlıdır. Ana ekran/HDMI/medya desteği üretici API'leriyle sınırlıdır. APK güncellemelerinde aynı imza kimliği korunmalıdır.
-
-Tahsin Sungur · [X/tahsingibi](https://x.com/tahsingibi) · [sungur.dev](https://sungur.dev)
-
-İlk TV temizleme akışı [Mert Çobanov'un rehberinden](https://tv.cobanov.dev/) yararlanır; izleme [scrcpy](https://github.com/Genymobile/scrcpy) kullanır. [MIT](LICENSE). Google veya TV üreticileriyle bağlantılı değildir. Android, Google LLC'nin ticari markasıdır. Android robotu Google'ın paylaştığı çalışmadan [Creative Commons 3.0 Atıf Lisansı](https://creativecommons.org/licenses/by/3.0/) koşullarıyla kullanılır.
+Yapan: [Tahsin Sungur](https://sungur.dev). İşine yaradıysa [bir kahve ısmarlayabilirsin](https://buymeacoffee.com/tahsingibi).

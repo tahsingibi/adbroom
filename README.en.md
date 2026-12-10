@@ -1,83 +1,120 @@
-<p align="center"><img src="Resources/icon-1024.png" width="128" alt="ADBroom"></p>
-<h1 align="center">ADBroom for Mac</h1>
-<p align="center">A native workspace for your Android TV.<br><a href="README.md">Türkçe</a> · <b>English</b></p>
+<p align="center">
+  <img src="Resources/icon-1024.png" width="128" height="128" alt="ADBroom icon">
+</p>
 
-[Download the latest release](https://github.com/tahsingibi/adbroom/releases/latest) · [Independent TV launcher](https://github.com/tahsingibi/adbroom-launcher) · [Changelog](CHANGELOG.md)
+<h1 align="center">ADBroom</h1>
 
-## What you can do
+<p align="center">
+  Manage your <b>Android TV</b> from your Mac: remote, screen, apps and a safe debloater.
+</p>
 
-- **Remote:** navigation, volume, channels, input, media, power and keyboard text, with keyboard shortcuts.
-- **Screen:** view video/audio with scrcpy, take screenshots and save PNGs.
-- **Apps:** install APK/split APKs, search by app name or package, open/stop apps and manage default home selection.
-- **Launcher:** install the optional TV launcher from its own GitHub repository; edit order, favorites, labels, collections, hidden apps, appearance/modules and JSON backups.
-- **Packages:** disable/re-enable unwanted packages with recovery records and critical-package protection.
-- **General:** About, System and Updates in one page, in that order. Choose System/Light/Dark appearance and automatic update checking.
-- Türkçe / English. Native SwiftUI, consistent cards/forms and a persistent device panel.
+<p align="center">
+  <a href="https://github.com/tahsingibi/adbroom/releases/latest"><img src="https://img.shields.io/github/v/release/tahsingibi/adbroom?label=release&color=1ea86b" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-111?logo=apple" alt="macOS 14+">
+  <img src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-111" alt="Universal">
+  <img src="https://img.shields.io/badge/SwiftUI-native-F05138?logo=swift&logoColor=white" alt="SwiftUI">
+</p>
 
-## Install and connect
+<p align="center">
+  <a href="https://github.com/tahsingibi/adbroom/releases/latest"><b>Download (DMG)</b></a>
+  &nbsp;·&nbsp; <a href="https://adbroom.sungur.dev">Website</a>
+  &nbsp;·&nbsp; <a href="https://github.com/tahsingibi/adbroom-launcher">TV Launcher</a>
+  &nbsp;·&nbsp; <a href="README.md">Türkçe</a> · <b>English</b>
+</p>
 
-Requires **macOS 14+**, Apple Silicon or Intel. Download `ADBroom-<version>.dmg` from the [latest release](https://github.com/tahsingibi/adbroom/releases/latest), open it and drag ADBroom to Applications. The local package is ad-hoc signed rather than notarized; macOS may offer **System Settings → Privacy & Security → Open Anyway**.
+---
 
-Install the external TV tools:
+## Features
+- **Remote:** D-pad, volume, channels, Input, media, power; keyboard shortcuts on your Mac and typing straight into the TV
+- **Screen:** watch the TV with picture and sound via scrcpy, quality presets, PNG screenshots
+- **Apps:** install APKs and split APKs, search by name or package, open/stop apps, choose the default home screen
+- **Safe debloat:** only disables packages (`pm disable-user`), never uninstalls; critical packages are detected live from the TV and locked, and everything comes back in one click
+- **Launcher editor:** install/update [ADBroom Launcher](https://github.com/tahsingibi/adbroom-launcher); order, favorites, collections, appearance and modules, JSON backups
+- **System:** RAM, storage, cache cleanup, reboot, TV animation speed
+- **Updates:** daily check against GitHub; every downloaded package is verified with SHA-256
+- English and Turkish interface, System/Light/Dark appearance
 
+## Install
+1. Download the DMG from the [latest release](https://github.com/tahsingibi/adbroom/releases/latest) and drag ADBroom to Applications.
+2. If macOS says it can't be opened on first launch: System Settings › Privacy & Security › **Open Anyway**
+   (ADBroom isn't notarized; you only need to do this once).
+3. Install the TV tools:
+   ```sh
+   brew install android-platform-tools scrcpy
+   ```
+
+**Once on the TV:**
+- Settings › Device Preferences › About › press **Build** 7 times
+- Developer options › turn on **USB debugging** (network / wireless debugging on some TVs)
+- Keep the Mac and TV on the same network. Type the TV's IP into the box at the bottom left of ADBroom, press **Connect** and approve the prompt on the TV.
+- If the TV asks for a pairing code (Android 11+), pair first with the link button, then connect to the IP:port the TV shows.
+
+## Launcher
+ADBroom Launcher is a separate product with its own repository, releases and APK:
+**[tahsingibi/adbroom-launcher](https://github.com/tahsingibi/adbroom-launcher)**. It works without the Mac app.
+
+The **Launcher** page in ADBroom downloads the APK from GitHub, verifies its SHA-256 and installs it over ADB. Edit it,
+then apply with **Save to TV**. Without a TV, **General › About › Download launcher APK** saves the file.
+
+<details>
+<summary><b>Remote shortcuts</b></summary>
+
+| | |
+|---|---|
+| ← ↑ → ↓ | navigate |
+| Enter | OK |
+| ⌫ | back |
+| H | home |
+| Space | play / pause |
+| = / − | volume |
+| ] / [ | channel |
+| M | mute |
+</details>
+
+<details>
+<summary><b>What it can't do</b></summary>
+
+- Antenna, HDMI and DRM content show as black when viewing.
+- Viewing can stutter on weak TVs; pick Low quality. Audio needs Android 11+.
+- Waking from deep sleep depends on the TV's Wake-on-LAN support.
+- Some factory services restart even when disabled; they can't be stopped without root.
+- Default home, HDMI and media support depend on the TV maker's APIs.
+</details>
+
+## Development
 ```sh
-brew install android-platform-tools scrcpy
+./build.sh                         # build/ADBroom.app (universal)
+./build.sh --dmg                   # also dist/ADBroom-<version>.dmg and .sha256
+swift scripts/make-icon.swift Resources/icon-1024.png   # regenerate the icon
 ```
 
-Enable developer options and USB/network/wireless debugging on the TV. Connect your Mac and TV to the same network, enter the TV IP in the device panel and approve debugging on the TV. If Android asks for a pairing code, use the link button with its pairing IP:port/code first, then connect to its connection IP:port.
-
-## Independent launcher
-
-The launcher has its own source repository, versions, signing identity and APK releases:
-
-**[tahsingibi/adbroom-launcher](https://github.com/tahsingibi/adbroom-launcher)**
-
-It works without this Mac app. Download just the APK if you only need a TV home screen. This repository builds only the Mac app; the DMG contains no APK and needs no JDK/Android SDK.
-
-**General → About → Download launcher APK** saves the standalone installer even without a TV. With a TV connected, the Launcher installation action or **Launcher actions → Update launcher** downloads the stable APK and verifies its SHA-256 before installing over ADB. For local files use **Apps → Install APK**. In the editor, arrange apps, open per-app preferences, then **Save to TV**; **Appearance & modules** edits the profile and **Backup** imports/exports JSON. Default-home selection is in Apps or the Launcher actions menu.
-
-## Source and builds
-
-```text
-Sources/          Mac SwiftUI app, ADB transport and launcher bridge
-Resources/        Mac app icon
-Tests/            Release/download and launcher protocol tests
-scripts/          Mac release helpers
-docs/             Publishing guide
-VERSION           Mac version
-BUILD_NUMBER      Mac bundle build number
-build.sh          Mac-only universal build
-build/            ADBroom.app and compiler cache (ignored)
-dist/             DMG and SHA-256 (ignored)
-```
-
-```sh
-./build.sh          # build/ADBroom.app
-./build.sh --dmg    # also dist/ADBroom-<version>.dmg and .sha256
-```
-
-Only Xcode or Command Line Tools are required. A failed build preserves the previous verified app; the Swift module cache stays inside `build/.module-cache`. Open `build/ADBroom.app` or the installed `/Applications/ADBroom.app`.
+Xcode or the Command Line Tools are enough. A failed build keeps the previous verified app.
 
 Tests:
-
 ```sh
 mkdir -p build/.module-cache
-swiftc -swift-version 5 -module-cache-path build/.module-cache Sources/L10n.swift Sources/UpdateClient.swift Sources/UpdateModel.swift Sources/LauncherDownload.swift Tests/UpdatesTests.swift -o build/updates-tests
-build/updates-tests          # build/updates-tests --live: checks against GitHub
+swiftc -swift-version 5 -module-cache-path build/.module-cache Sources/L10n.swift Sources/UpdateClient.swift \
+  Sources/UpdateModel.swift Sources/LauncherDownload.swift Tests/UpdatesTests.swift -o build/updates-tests
+build/updates-tests          # --live: check against GitHub
 ```
 
-[Publishing](docs/RELEASING.md)
+| Folder | Contents |
+|---|---|
+| `Sources` | SwiftUI app, ADB transport, launcher bridge |
+| `Resources` | app icon |
+| `Tests` | update/download and launcher protocol tests |
+| `scripts` | icon generator, release scripts |
+| `site` | adbroom.sungur.dev landing page (static, no build) |
+| `docs` | [release guide](docs/RELEASING.md) |
 
-## Releases and updates
+**Releasing:** update `VERSION`, `BUILD_NUMBER` and `CHANGELOG.md`, push `main`, then run
+`./scripts/release.sh` (draft) or `./scripts/release.sh --publish`. The script uploads `ADBroom-<version>.dmg`, its checksum
+and a fixed-name `ADBroom.dmg` copy. The site's download buttons find the latest release on GitHub by themselves; a new
+release needs no site change.
 
-Mac releases are served by `tahsingibi/adbroom`; launcher releases by `tahsingibi/adbroom-launcher`. The updater never treats an APK as a Mac update or accepts an installer from the wrong repository. Stable Mac tags use `macos-v<version>`; legacy `v<version>` Mac tags remain supported. **Mac 1.1.0** contains the redesigned workspace, APK/default-app management and independent launcher integration; see [release notes](CHANGELOG.md).
+## License and notes
+- [MIT](LICENSE). Screen viewing uses [scrcpy](https://github.com/Genymobile/scrcpy).
+- The TV clean-up workflow builds on [Mert Çobanov's guide](https://tv.cobanov.dev/).
+- ADBroom is not affiliated with Google, Android or any TV manufacturer. Android and Android TV are trademarks of Google LLC.
 
-With authenticated GitHub CLI, `./scripts/release.sh` creates a draft; `./scripts/release.sh --publish` publishes the DMG/checksum. GitHub source commits alone are not installers. Daily checks can be disabled in General; downloads and installation are user initiated, and TV/app-list data is not sent to GitHub.
-
-## Limits and credits
-
-DRM, live TV and HDMI may appear black in screen viewing. Low-end TVs can need lower quality; audio requires Android 11+. Deep standby wake-up needs Wake-on-LAN support. Default-home, HDMI and media support depend on the TV/OEM APIs. APK updates must retain their signing identity.
-
-Tahsin Sungur · [X/tahsingibi](https://x.com/tahsingibi) · [sungur.dev](https://sungur.dev)
-
-The TV clean-up workflow draws on [Mert Çobanov's guide](https://tv.cobanov.dev/); screen viewing uses [scrcpy](https://github.com/Genymobile/scrcpy). [MIT](LICENSE). Not affiliated with Google or TV manufacturers. Android is a trademark of Google LLC. The Android robot is reproduced or modified from work shared by Google under the [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/).
+Made by [Tahsin Sungur](https://sungur.dev). If it helps you, you can [buy me a coffee](https://buymeacoffee.com/tahsingibi).

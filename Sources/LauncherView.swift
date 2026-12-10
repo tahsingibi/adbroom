@@ -49,7 +49,24 @@ struct LauncherView: View {
     @State private var saving = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(spacing: 0) {
+            ScrollView { content.roomPage() }
+            if tv.launcherInstalled {
+                Divider()
+                footer.padding(.horizontal, 24).padding(.vertical, 10).background(.bar)
+            }
+        }
+        .disabled(tv.managingApps || saving)
+        .task { await Task.yield(); await refresh() }
+        .sheet(isPresented: $preferencesOpen) { LauncherPreferencesView(configuration: $draftConfiguration) }
+        .sheet(item: $editingApp) { app in LauncherAppPreferencesView(app: app, configuration: $draftConfiguration) }
+        .confirmationDialog(L("Kaydedilmemiş değişiklikler silinip TV'deki sıra yüklensin mi?", "Discard unsaved edits and load the TV order?"), isPresented: $confirmRefresh) {
+            Button(L("Yenile", "Refresh"), role: .destructive) { Task { await refresh() } }
+        }
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 14) {
                 RoomHeader(title: L("TV'ne kendi düzenini ver.", "Make your TV your own."), subtitle: L("Uygulamaların sırası, görünümü ve tercihleri burada.", "Your app order, appearance and preferences, all here."), eyebrow: "LAUNCHER")
                 Button {
@@ -58,17 +75,16 @@ struct LauncherView: View {
                     .disabled(tv.launcherLoading || tv.managingApps).help(L("Yenile", "Refresh"))
             }
             if tv.launcherLoading && !tv.launcherInstalled {
-                ProgressView(L("Launcher yükleniyor…", "Loading launcher…")).frame(maxWidth: .infinity, maxHeight: .infinity)
+                ProgressView(L("Launcher yükleniyor…", "Loading launcher…")).frame(maxWidth: .infinity).padding(.vertical, 60)
             } else if !tv.launcherInstalled {
                 RoomCard(L("ADBroom Launcher ile tanış.", "Meet ADBroom Launcher."), icon: "house") {
-                    Text(L("ADBroom'un kendine ait launcher'ını denemek ister misin?", "Would you like to try ADBroom's own launcher?")).font(.title3.weight(.semibold))
+                    Text(L("ADBroom'un kendine ait launcher'ını denemek ister misin?", "Would you like to try ADBroom's own launcher?")).font(.headline)
                     Text(L("Native, reklamsız ve hızlı. Uygulamalarını Mac'ten ya da TV kumandasından düzenle.", "Native, ad-free and fast. Arrange your apps from Mac or your TV remote.")).foregroundStyle(.secondary)
-                    Button(L("Evet, yükle ve dene", "Yes, install and try")) { Task { await tv.installLauncher(); syncDraft() } }.buttonStyle(.borderedProminent).controlSize(.large)
+                    Button(L("Evet, yükle ve dene", "Yes, install and try")) { Task { await tv.installLauncher(); syncDraft() } }.buttonStyle(.borderedProminent)
                     Text(L("GitHub'dan ayrı APK indirilir. Yerel APK için Uygulamalar sayfasını kullanabilirsin.", "Downloads the separate APK from GitHub. Use Apps for a local APK.")).font(.caption).foregroundStyle(.secondary)
                 }
-                Spacer(minLength: 0)
             } else {
-                HStack(spacing: 14) {
+                HStack(spacing: 12) {
                     RoomAppIcon(icon: "house.fill")
                     VStack(alignment: .leading, spacing: 4) {
                         Text("ADBroom Launcher").font(.headline)
@@ -80,9 +96,9 @@ struct LauncherView: View {
                         Button(L("Launcher'ı güncelle", "Update launcher")) { Task { await tv.installLauncher(); syncDraft() } }.disabled(dirty)
                         Button(L("Varsayılan yap", "Set default")) { Task { await tv.makeLauncherDefault() } }.disabled(tv.currentHome.hasPrefix(LauncherBridge.package + "/"))
                     } label: { Image(systemName: "ellipsis") }.menuStyle(.borderlessButton).frame(width: 22).help(L("Launcher işlemleri", "Launcher actions"))
-                }.padding(18).roomSurface()
-                HStack(spacing: 12) {
-                    Text(L("Ana ekran düzeni", "Home screen order")).font(.headline)
+                }.padding(14).roomSurface()
+                HStack(spacing: 10) {
+                    Text(L("Ana ekran düzeni", "Home screen order")).font(.system(size: 13, weight: .semibold))
                     RoomBadge(text: String(draft.count))
                     if tv.launcherLoading { ProgressView().controlSize(.small) }
                     Spacer()
@@ -98,9 +114,9 @@ struct LauncherView: View {
                 if !draftConfiguration.valid {
                     Text(L("Ad uzunluklarını kontrol et: profil 40, uygulama 60, koleksiyon 30 karakter.", "Check name lengths: profile 40, app 60, collection 30 characters.")).font(.caption).foregroundStyle(.orange)
                 }
-                ScrollView {
+                VStack(spacing: 0) {
                     if draft.isEmpty {
-                        if tv.launcherLoading { ProgressView().padding(36) }
+                        if tv.launcherLoading { ProgressView().frame(maxWidth: .infinity).padding(36) }
                         else { ContentUnavailableView(L("Henüz uygulama yok", "No apps yet"), systemImage: "square.grid.2x2", description: Text(L("Listeyi yenilemeyi dene.", "Try refreshing the list."))).padding(24) }
                     } else {
                         LazyVStack(spacing: 0) {
@@ -121,44 +137,41 @@ struct LauncherView: View {
                                     Button { editingApp = app } label: { Image(systemName: "slider.horizontal.3") }.help(L("Uygulama tercihleri", "App preferences")).disabled(tv.launcherConfiguration == nil)
                                     Button { move(app.package, offset: -1) } label: { Image(systemName: "chevron.up") }.help(L("Yukarı taşı", "Move up")).disabled(index == 0)
                                     Button { move(app.package, offset: 1) } label: { Image(systemName: "chevron.down") }.help(L("Aşağı taşı", "Move down")).disabled(index == draft.count - 1)
-                                }.padding(.horizontal, 16).padding(.vertical, 12).contentShape(Rectangle())
+                                }.padding(.horizontal, 14).padding(.vertical, 7).contentShape(Rectangle())
                                 .onDrag { dragging = app.package; return NSItemProvider(object: app.package as NSString) }
                                 .onDrop(of: [UTType.text], isTargeted: nil) { _ in
                                     guard let source = dragging, let from = draft.firstIndex(where: { $0.package == source }),
                                           let to = draft.firstIndex(where: { $0.package == app.package }), from != to else { return false }
                                     draft.insert(draft.remove(at: from), at: to); dragging = nil; return true
                                 }
-                                if index < draft.count - 1 { Divider().padding(.leading, 106) }
+                                if index < draft.count - 1 { Divider().padding(.leading, 96) }
                             }
                         }
                     }
-                }.frame(minHeight: 100, maxHeight: 360).roomSurface().disabled(tv.launcherLoading)
-                HStack(alignment: .center, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Label(dirty ? L("Kaydedilmemiş değişiklikler", "Unsaved changes") : L("TV ile eşleşiyor", "In sync with your TV"), systemImage: dirty ? "circle.fill" : "checkmark.circle")
-                            .font(.caption.weight(.medium)).foregroundStyle(dirty ? Color.orange : Color.secondary)
-                        Text(L("Satırları sürükle veya oklarla taşı. TV'de uzun OK ile düzenle.", "Drag rows or use arrows. On TV, hold OK to edit.")).font(.system(size: 10)).foregroundStyle(.tertiary)
-                    }
-                    Spacer(minLength: 0)
-                    Button(L("Geri al", "Discard")) { syncDraft() }.disabled(!dirty)
-                    Button {
-                        guard let revision = draftRevision else { return }; saving = true
-                        Task {
-                            let result = await tv.saveLauncherOrder(draft, revision: revision, configuration: tv.launcherConfiguration == nil ? nil : draftConfiguration)
-                            saving = false; if result != .failed { syncDraft() }
-                        }
-                    } label: { Label(L("TV'ye kaydet", "Save to TV"), systemImage: "checkmark") }
-                        .buttonStyle(.borderedProminent).controlSize(.large).disabled(!dirty || draftRevision == nil || !draftConfiguration.valid)
-                }.disabled(tv.launcherLoading)
+                }.frame(maxWidth: .infinity).roomSurface().disabled(tv.launcherLoading)
             }
-        }.padding(28).frame(maxWidth: 1120).frame(maxWidth: .infinity, alignment: .top)
-        .disabled(tv.managingApps || saving)
-        .task { await Task.yield(); await refresh() }
-        .sheet(isPresented: $preferencesOpen) { LauncherPreferencesView(configuration: $draftConfiguration) }
-        .sheet(item: $editingApp) { app in LauncherAppPreferencesView(app: app, configuration: $draftConfiguration) }
-        .confirmationDialog(L("Kaydedilmemiş değişiklikler silinip TV'deki sıra yüklensin mi?", "Discard unsaved edits and load the TV order?"), isPresented: $confirmRefresh) {
-            Button(L("Yenile", "Refresh"), role: .destructive) { Task { await refresh() } }
         }
+    }
+
+    private var footer: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Label(dirty ? L("Kaydedilmemiş değişiklikler", "Unsaved changes") : L("TV ile eşleşiyor", "In sync with your TV"), systemImage: dirty ? "circle.fill" : "checkmark.circle")
+                    .font(.caption.weight(.medium)).foregroundStyle(dirty ? Color.orange : Color.secondary)
+                Text(L("Satırları sürükle veya oklarla taşı. TV'de uzun OK ile düzenle.", "Drag rows or use arrows. On TV, hold OK to edit.")).font(.system(size: 10)).foregroundStyle(.tertiary)
+            }
+            Spacer(minLength: 0)
+            Button(L("Geri al", "Discard")) { syncDraft() }.disabled(!dirty)
+            Button {
+                guard let revision = draftRevision else { return }; saving = true
+                Task {
+                    let result = await tv.saveLauncherOrder(draft, revision: revision, configuration: tv.launcherConfiguration == nil ? nil : draftConfiguration)
+                    saving = false; if result != .failed { syncDraft() }
+                }
+            } label: { Label(L("TV'ye kaydet", "Save to TV"), systemImage: "checkmark") }
+                .buttonStyle(.borderedProminent).disabled(!dirty || draftRevision == nil || !draftConfiguration.valid)
+        }
+        .disabled(tv.launcherLoading)
     }
 
     private func refresh() async {

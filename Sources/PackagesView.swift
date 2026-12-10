@@ -41,8 +41,8 @@ struct PackagesView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack(alignment: .top, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
                 RoomHeader(title: L("Daha hafif bir TV.", "A lighter TV."), subtitle: L("Gereksiz paketleri kapat. İhtiyaç duyduğunda geri aç.", "Disable unwanted packages. Bring them back whenever you need."), eyebrow: L("PAKETLER", "PACKAGES"))
                 if tv.busy { ProgressView().controlSize(.small) }
                 Button { Task { await tv.loadPackages() } } label: { Image(systemName: "arrow.clockwise") }.help(L("Yenile", "Refresh"))
@@ -56,7 +56,7 @@ struct PackagesView: View {
                 RoomBadge(text: L("\(tv.packages.filter { $0.disabled }.count) kapalı", "\(tv.packages.filter { $0.disabled }.count) disabled"), color: .orange)
                 Spacer()
                 Label(L("Kritik paketler korunur", "Critical packages protected"), systemImage: "lock.shield").font(.caption).foregroundStyle(.secondary)
-            }.padding(16).roomSurface()
+            }.padding(.horizontal, 14).padding(.vertical, 10).roomSurface()
 
             if showLog {
                 ScrollView {
@@ -102,10 +102,10 @@ struct PackagesView: View {
                     .width(70)
                     TableColumn("") { row in action(row) }
                         .width(130)
-                }.clipShape(RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(RoomTheme.line))
+                }.clipShape(RoundedRectangle(cornerRadius: RoomTheme.radius, style: .continuous)).overlay(RoundedRectangle(cornerRadius: RoomTheme.radius, style: .continuous).strokeBorder(RoomTheme.line))
             }
         }
-        .padding(28)
+        .padding(.horizontal, 22).padding(.top, 16).padding(.bottom, 22)
         .task { if tv.packages.isEmpty { await tv.loadPackages() } }
         .confirmationDialog(pendingTitle, isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }), presenting: pending) { row in
             Button(L("Kapat", "Disable"), role: .destructive) { Task { await tv.disable(row.package) } }

@@ -1,5 +1,16 @@
 # Sürüm notları / Release notes
 
+## Yayınlanmamış
+
+### Mac uygulaması
+- Yeni ikon: koyu zemin üzerinde kumanda yön tuşu ve nane yeşili OK tuşu (Hâl ve BMate ile aynı aile). `scripts/make-icon.swift` ile kodla üretilir.
+- Arayüz yenilendi: ikonla uyumlu yeşil vurgu, malzeme zeminli kenar çubuğu, araç çubuğunda TV bağlantı durumu, sakin başlıklar ve sürekli köşeli kartlar, yüzen bildirim şeridi.
+- Hakkında kartına site/GitHub/X bağlantıları ve Buy Me a Coffee destek kartı eklendi.
+
+### Web sitesi ve depo
+- `site/` altında adbroom.sungur.dev landing sayfası; indirme düğmeleri son Mac ve launcher sürümünü GitHub'dan kendisi bulur.
+- Yayın betiği sabit adlı `ADBroom.dmg` kopyasını da yükler. README'ler sadeleştirildi.
+
 ## 1.1.0 — 2026-10-23
 
 ### Mac uygulaması
