@@ -25,14 +25,14 @@
 ---
 
 ## Özellikler
-- **Kumanda:** yön tuşları, ses, kanal, Kaynak, medya, güç; Mac klavyesinden kısayollar ve TV'ye metin yazma
+- **Kumanda:** uygulamanın kendisi tek parça bir kumanda; yön halkası, ses, kanal, Kaynak, medya, güç, Mac klavyesinden kısayollar ve TV'ye metin yazma. Diğer bölümler kumandanın yanından kayan bir panelde açılır
 - **Ekran:** scrcpy ile TV'yi sesli/görüntülü izleme, kalite seçenekleri, PNG ekran görüntüsü
 - **Uygulamalar:** APK ve bölünmüş APK yükleme, ad/paket araması, açma/durdurma, varsayılan ana ekran seçimi
 - **Güvenli debloat:** gereksiz paketleri yalnızca kapatır (`pm disable-user`), asla silmez; kritik paketler TV'den canlı tespit edilip kilitlenir, her şey tek tıkla geri gelir
 - **Launcher editörü:** [ADBroom Launcher](https://github.com/tahsingibi/adbroom-launcher)'ı kurma/güncelleme; sıralama, favoriler, koleksiyonlar, görünüm ve modüller, JSON yedek
 - **Sistem:** RAM, depolama, önbellek temizleme, yeniden başlatma, TV animasyon hızı
 - **Güncellemeler:** GitHub'dan günlük kontrol; indirilen her paket SHA-256 ile doğrulanır
-- Türkçe ve İngilizce arayüz, Sistem/Açık/Koyu görünüm
+- Türkçe ve İngilizce arayüz
 
 ## Kurulum
 1. [Son sürümden](https://github.com/tahsingibi/adbroom/releases/latest) DMG'yi indir, ADBroom'u Uygulamalar'a sürükle.
@@ -46,14 +46,14 @@
 **TV'de bir kere:**
 - Ayarlar › Cihaz Tercihleri › Hakkında › **Derleme**'ye 7 kez bas
 - Geliştirici seçenekleri › **USB hata ayıklama**'yı (bazı TV'lerde ağ / kablosuz hata ayıklama) aç
-- Mac ve TV aynı ağda olsun. TV'nin IP'sini ADBroom'un sol altındaki kutuya yaz, **Bağlan**'a bas ve TV'deki izni onayla.
+- Mac ve TV aynı ağda olsun. Kumandanın üstündeki ekrana dokun, TV'nin IP'sini yaz, **Bağlan**'a bas ve TV'deki izni onayla.
 - TV eşleştirme kodu istiyorsa (Android 11+) önce bağlantı simgesiyle eşleştir, sonra TV'nin gösterdiği IP:port'a bağlan.
 
 ## Launcher
 ADBroom Launcher ayrı bir üründür; kendi reposu, sürümleri ve APK'sı vardır:
 **[tahsingibi/adbroom-launcher](https://github.com/tahsingibi/adbroom-launcher)**. Mac uygulaması olmadan da çalışır.
 
-ADBroom'da **Launcher** sayfası APK'yı GitHub'dan indirir, SHA-256'yı doğrular ve ADB ile kurar. Editörde düzenleyip
+Kumandanın altındaki **Launcher** tuşu APK'yı GitHub'dan indirir, SHA-256'yı doğrular ve ADB ile kurar. Editörde düzenleyip
 **TV'ye kaydet** ile uygula. TV bağlı değilken **Genel › Hakkında › Launcher APK indir** dosyayı kaydeder.
 
 <details>

@@ -1,15 +1,23 @@
 # Sürüm notları / Release notes
 
-## Yayınlanmamış
+## 1.2.0 — 2026-12-10
 
 ### Mac uygulaması
-- Yeni ikon: koyu zemin üzerinde kumanda yön tuşu ve nane yeşili OK tuşu (Hâl ve BMate ile aynı aile). `scripts/make-icon.swift` ile kodla üretilir.
-- Arayüz yenilendi: ikonla uyumlu yeşil vurgu, malzeme zeminli kenar çubuğu, araç çubuğunda TV bağlantı durumu, sakin başlıklar ve sürekli köşeli kartlar, yüzen bildirim şeridi.
-- Hakkında kartına site/GitHub/X bağlantıları ve Buy Me a Coffee destek kartı eklendi.
+- ADBroom artık tek pencerelik bir kumanda: grafit gövde, durum ekranı (dokununca IP, eşleştirme ve dil), güç, TV'ye yaz, asistan, kaynak, oluklu yön halkası, geri/ana ekran/menü, ses ve kanal tuşları, medya tuşları. Klavye kısayolları aynı.
+- Pencere şeffaf ve çerçevesiz; ekranda yalnızca kumanda görünür. Tuş olmayan her yerinden tutup taşınır, kapat/küçült tuşları gövdenin üstündedir.
+- Ekran, Uygulamalar, Launcher, Paketler ve Genel, kumandanın altındaki tuşlarla arkasından kayarak uzayan bir panelde açılır; panelde yalnızca o bölüm görünür (✕, Esc ya da aynı tuşla kapanır). Açılıp kapanırken kumanda yerinden oynamaz.
+- Launcher görünüm ve modül ayarları özel, kompakt bir arayüzle yeniden yazıldı; pencereden taşma sorunu giderildi. Sayfalar daha sıkı yerleşimli.
+- Yeni ikon: koyu zemin üzerinde kumanda yön tuşu ve nane yeşili OK tuşu. `scripts/make-icon.swift` ile kodla üretilir.
+- Genel sayfasına site/GitHub/X bağlantıları ve Buy Me a Coffee destek kartı eklendi. Görünüm seçici kaldırıldı; arayüz her zaman koyu.
 
 ### Web sitesi ve depo
-- `site/` altında adbroom.sungur.dev landing sayfası; indirme düğmeleri son Mac ve launcher sürümünü GitHub'dan kendisi bulur.
+- `site/` altında adbroom.sungur.dev landing sayfası: uygulamanın birebir kumanda ve panel çizimi, tüm ekran boyutlarına uyumlu yerleşim. İndirme düğmeleri son Mac ve launcher sürümünü GitHub'dan kendisi bulur.
 - Yayın betiği sabit adlı `ADBroom.dmg` kopyasını da yükler. README'ler sadeleştirildi.
+
+### English
+- ADBroom is now a single-window remote: a frameless graphite remote you can drag anywhere, with a status display for connecting. Screen, Apps, Launcher, Packages and General slide out in a panel beside it.
+- Custom, compact launcher settings; new icon; Buy Me a Coffee support card; always-dark interface.
+- New responsive landing page at adbroom.sungur.dev.
 
 ## 1.1.0 — 2026-10-23
 

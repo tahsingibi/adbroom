@@ -25,14 +25,14 @@
 ---
 
 ## Features
-- **Remote:** D-pad, volume, channels, Input, media, power; keyboard shortcuts on your Mac and typing straight into the TV
+- **Remote:** the app itself is a single-piece remote; D-pad ring, volume, channels, Input, media, power, keyboard shortcuts on your Mac and typing straight into the TV. Everything else slides out in a panel beside it
 - **Screen:** watch the TV with picture and sound via scrcpy, quality presets, PNG screenshots
 - **Apps:** install APKs and split APKs, search by name or package, open/stop apps, choose the default home screen
 - **Safe debloat:** only disables packages (`pm disable-user`), never uninstalls; critical packages are detected live from the TV and locked, and everything comes back in one click
 - **Launcher editor:** install/update [ADBroom Launcher](https://github.com/tahsingibi/adbroom-launcher); order, favorites, collections, appearance and modules, JSON backups
 - **System:** RAM, storage, cache cleanup, reboot, TV animation speed
 - **Updates:** daily check against GitHub; every downloaded package is verified with SHA-256
-- English and Turkish interface, System/Light/Dark appearance
+- English and Turkish interface
 
 ## Install
 1. Download the DMG from the [latest release](https://github.com/tahsingibi/adbroom/releases/latest) and drag ADBroom to Applications.
@@ -46,14 +46,14 @@
 **Once on the TV:**
 - Settings › Device Preferences › About › press **Build** 7 times
 - Developer options › turn on **USB debugging** (network / wireless debugging on some TVs)
-- Keep the Mac and TV on the same network. Type the TV's IP into the box at the bottom left of ADBroom, press **Connect** and approve the prompt on the TV.
+- Keep the Mac and TV on the same network. Tap the display at the top of the remote, type the TV's IP, press **Connect** and approve the prompt on the TV.
 - If the TV asks for a pairing code (Android 11+), pair first with the link button, then connect to the IP:port the TV shows.
 
 ## Launcher
 ADBroom Launcher is a separate product with its own repository, releases and APK:
 **[tahsingibi/adbroom-launcher](https://github.com/tahsingibi/adbroom-launcher)**. It works without the Mac app.
 
-The **Launcher** page in ADBroom downloads the APK from GitHub, verifies its SHA-256 and installs it over ADB. Edit it,
+The **Launcher** key at the bottom of the remote downloads the APK from GitHub, verifies its SHA-256 and installs it over ADB. Edit it,
 then apply with **Save to TV**. Without a TV, **General › About › Download launcher APK** saves the file.
 
 <details>

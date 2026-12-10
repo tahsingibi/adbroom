@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 
 @MainActor
 final class AppNavigation: ObservableObject {
-    @Published var section: AppPage? = .remote
+    @Published var section: AppPage?
 }
 
 struct GeneralView: View {
@@ -11,7 +11,6 @@ struct GeneralView: View {
     @EnvironmentObject var updates: UpdateModel
     @State private var downloading = false
     @State private var downloadMessage = ""
-    @AppStorage("appearance") private var appearance = "system"
 
     var body: some View {
         ScrollView {
@@ -39,16 +38,6 @@ struct GeneralView: View {
                         Link(L("Launcher yayınları", "Launcher releases"), destination: UpdateClient.launcherReleasesURL).font(.caption)
                     }
                     if !downloadMessage.isEmpty { Text(downloadMessage).font(.caption).foregroundStyle(.secondary).textSelection(.enabled) }
-                    Divider()
-                    HStack {
-                        Label(L("Uygulama görünümü", "App appearance"), systemImage: "circle.lefthalf.filled").font(.callout.weight(.medium))
-                        Spacer()
-                        Picker(L("Görünüm", "Appearance"), selection: $appearance) {
-                            Text(L("Sistem", "System")).tag("system")
-                            Text(L("Açık", "Light")).tag("light")
-                            Text(L("Koyu", "Dark")).tag("dark")
-                        }.labelsHidden().pickerStyle(.segmented).frame(width: 240)
-                    }
                 }
                 RoomCard(L("Sistem", "System"), icon: "desktopcomputer") {
                     HStack { Label("macOS", systemImage: "laptopcomputer").font(.callout.weight(.semibold)); Spacer(); Text(ProcessInfo.processInfo.operatingSystemVersionString).font(.caption).foregroundStyle(.secondary) }

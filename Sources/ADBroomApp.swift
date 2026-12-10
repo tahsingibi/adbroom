@@ -6,18 +6,13 @@ struct ADBroomApp: App {
     @StateObject private var tv = TVModel()
     @StateObject private var updates = UpdateModel()
     @StateObject private var navigation = AppNavigation()
-    @AppStorage("appearance") private var appearance = "system"
 
     var body: some Scene {
+        // One window: the remote, with a drawer that slides out for Screen, Apps, Launcher, Packages and General.
         Window("ADBroom", id: "main") {
-            ContentView()
-                .environmentObject(tv)
-                .environmentObject(updates)
-                .environmentObject(navigation)
-                .tint(RoomTheme.accent)
-                .groupBoxStyle(RoomGroupBoxStyle())
-                .controlSize(.regular)
-                .preferredColorScheme(appearance == "light" ? .light : appearance == "dark" ? .dark : nil)
+            RemoteWindow()
+                .modifier(AppEnvironment(tv: tv, updates: updates, navigation: navigation))
+                .preferredColorScheme(.dark)
                 .task {
                     await Task.yield()
                     await tv.connectSavedTargetIfNeeded()
@@ -29,13 +24,25 @@ struct ADBroomApp: App {
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
                     Task { await updates.checkIfDue() }
                 }
-                .frame(minWidth: 860, minHeight: 580)
                 .id(tv.lang)  // re-render every text when the language changes
         }
-        .windowResizability(.contentMinSize)
-        .defaultSize(width: 1040, height: 720)
-        .windowToolbarStyle(.unified)
+        .windowStyle(.hiddenTitleBar)
+        .windowResizability(.contentSize)
         .commands { AppCommands(updates: updates, navigation: navigation) }
+    }
+}
+
+struct AppEnvironment: ViewModifier {
+    let tv: TVModel
+    let updates: UpdateModel
+    let navigation: AppNavigation
+    func body(content: Content) -> some View {
+        content
+            .environmentObject(tv)
+            .environmentObject(updates)
+            .environmentObject(navigation)
+            .tint(RoomTheme.accent)
+            .groupBoxStyle(RoomGroupBoxStyle())
     }
 }
 
@@ -51,11 +58,10 @@ final class ADBroomAppDelegate: NSObject, NSApplicationDelegate {
 }
 
 enum AppPage: String, CaseIterable, Identifiable {
-    case remote, screen, apps, launcher, packages, general
+    case screen, apps, launcher, packages, general
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .remote: L("Kumanda", "Remote")
         case .screen: L("Ekran", "Screen")
         case .apps: L("Uygulamalar", "Apps")
         case .launcher: "Launcher"
@@ -65,146 +71,11 @@ enum AppPage: String, CaseIterable, Identifiable {
     }
     var icon: String {
         switch self {
-        case .remote: "av.remote"
         case .screen: "tv"
         case .apps: "square.grid.2x2"
         case .launcher: "house.fill"
         case .packages: "shippingbox"
         case .general: "gearshape.2"
-        }
-    }
-}
-
-struct ContentView: View {
-    @EnvironmentObject var tv: TVModel
-    @EnvironmentObject var updates: UpdateModel
-    @EnvironmentObject var navigation: AppNavigation
-
-    @State private var sidebarVisible = true
-
-    var body: some View {
-        // A fixed column inside finite window bounds: NavigationSplitView/safe-area insets left the
-        // sidebar blank while the launcher loaded (see CHANGELOG 1.1.0), so the split is drawn by hand.
-        GeometryReader { bounds in
-            HStack(spacing: 0) {
-                if sidebarVisible {
-                    sidebar.frame(width: 212)
-                    Divider()
-                }
-                detail.frame(maxWidth: .infinity, maxHeight: .infinity).background(RoomTheme.canvas)
-            }
-            .frame(width: bounds.size.width, height: bounds.size.height)
-        }
-        .navigationTitle((navigation.section ?? .remote).title)
-        .toolbar {
-            ToolbarItem(placement: .navigation) {
-                Button { sidebarVisible.toggle() } label: { Image(systemName: "sidebar.left") }
-                    .accessibilityLabel(sidebarVisible ? L("Kenar çubuğunu gizle", "Hide sidebar") : L("Kenar çubuğunu göster", "Show sidebar"))
-                    .help(sidebarVisible ? L("Kenar çubuğunu gizle", "Hide sidebar") : L("Kenar çubuğunu göster", "Show sidebar"))
-            }
-            ToolbarItem(placement: .primaryAction) { ConnectionPill() }
-        }
-    }
-
-    private var sidebar: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 10) {
-                Image(nsImage: RoomArtwork.icon).resizable().interpolation(.high).frame(width: 28, height: 28)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("ADBroom").font(.system(size: 13, weight: .semibold))
-                    Text(L("Android TV çalışma alanı", "Android TV workspace")).font(.system(size: 10.5)).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-            }.padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 10)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 2) {
-                    sectionTitle(L("Çalışma alanı", "Workspace"))
-                    ForEach(AppPage.allCases.filter { $0 != .general }) { row($0) }
-                    sectionTitle(L("Uygulama", "App")).padding(.top, 12)
-                    row(.general)
-                }.padding(.horizontal, 10)
-            }
-            SidebarFooter().padding(10).fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxHeight: .infinity)
-        .background(.regularMaterial)
-    }
-
-    private func sectionTitle(_ text: String) -> some View {
-        Text(text).font(.system(size: 11, weight: .semibold)).foregroundStyle(.tertiary)
-            .padding(.horizontal, 10).padding(.bottom, 4)
-    }
-
-    private func row(_ page: AppPage) -> some View {
-        let selected = navigation.section == page
-        return Button { navigation.section = page } label: {
-            HStack(spacing: 9) {
-                Image(systemName: page.icon).font(.system(size: 13, weight: .medium)).frame(width: 18)
-                    .foregroundStyle(selected ? Color.white : RoomTheme.accent)
-                Text(page.title).font(.system(size: 13, weight: selected ? .semibold : .regular))
-                Spacer(minLength: 0)
-                if page == .general && updates.updateAvailable {
-                    Circle().fill(selected ? Color.white : RoomTheme.accent).frame(width: 7, height: 7)
-                        .accessibilityLabel(L("Güncelleme var", "Update available"))
-                }
-            }
-            .foregroundStyle(selected ? Color.white : Color.primary)
-            .padding(.horizontal, 9).padding(.vertical, 6)
-            .background(selected ? RoomTheme.accent : Color.clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? [.isSelected] : [])
-    }
-
-    private var detail: some View {
-        VStack(spacing: 0) {
-            if updates.updateAvailable && navigation.section != .general {
-                HStack(spacing: 10) {
-                    Image(systemName: "arrow.down.circle.fill").foregroundStyle(RoomTheme.accent)
-                    Text(L("Yeni ADBroom sürümü hazır: \(updates.release?.tagName ?? "")", "ADBroom update available: \(updates.release?.tagName ?? "")"))
-                        .font(.callout)
-                    Spacer()
-                    Button(L("Görüntüle", "View update")) { navigation.section = .general }.controlSize(.small)
-                }
-                .padding(.horizontal, 16).padding(.vertical, 9)
-                .background(RoomTheme.accent.opacity(0.08))
-                Divider()
-            }
-            Group {
-                if navigation.section == .general {
-                    GeneralView()
-                } else if tv.toolsMissing {
-                    SetupView()
-                } else if !tv.connected {
-                    ConnectHelpView()
-                } else {
-                    switch navigation.section ?? .remote {
-                    case .remote: RemoteView()
-                    case .screen: ScreenView()
-                    case .apps: AppsView()
-                    case .launcher: LauncherView().id(tv.serial)
-                    case .packages: PackagesView()
-                    case .general: GeneralView()
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            if !tv.lastMessage.isEmpty {
-                HStack(spacing: 8) {
-                    Image(systemName: "info.circle.fill").foregroundStyle(RoomTheme.accent)
-                    Text(tv.lastMessage).lineLimit(3)
-                    Spacer(minLength: 0)
-                    Button { tv.lastMessage = "" } label: { Image(systemName: "xmark") }.buttonStyle(.plain)
-                        .help(L("Bildirimi kapat", "Dismiss message"))
-                }
-                .font(.callout).foregroundStyle(.secondary)
-                .textSelection(.enabled)
-                .padding(.horizontal, 14).padding(.vertical, 10)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(RoomTheme.line))
-                .padding(.horizontal, 16).padding(.bottom, 14)
-            }
         }
     }
 }
@@ -230,66 +101,6 @@ extension TVModel {
         case .unauthorized: L("TV'de izin bekleniyor", "Waiting for approval on TV")
         case .offline: L("Bağlantı yok", "Offline")
         }
-    }
-}
-
-/// Toolbar capsule that always shows which TV the window is talking to.
-struct ConnectionPill: View {
-    @EnvironmentObject var tv: TVModel
-    var body: some View {
-        HStack(spacing: 7) {
-            Circle().fill(tv.state.color).frame(width: 7, height: 7)
-                .shadow(color: tv.connected ? .green.opacity(0.6) : .clear, radius: 3)
-            Text(tv.statusText).font(.system(size: 12, weight: .medium)).lineLimit(1)
-        }
-        .padding(.horizontal, 10).padding(.vertical, 4)
-        .fixedSize()
-        .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - Sidebar footer: connection + language
-
-struct SidebarFooter: View {
-    @EnvironmentObject var tv: TVModel
-    @State private var showPair = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                RoomGlyph(icon: "tv", color: tv.connected ? .green : .secondary, size: 22)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(tv.statusText).font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                    if tv.connected && !tv.target.isEmpty {
-                        Text(tv.target).font(.system(size: 10, design: .monospaced)).foregroundStyle(.secondary).lineLimit(1)
-                    }
-                }
-                Spacer(minLength: 0)
-            }
-            TextField(L("TV IP adresi", "TV IP address"), text: $tv.target)
-                .textFieldStyle(.roundedBorder)
-                .onSubmit { Task { await tv.connect() } }
-                .disabled(tv.managingApps)
-            HStack(spacing: 6) {
-                Button { Task { await tv.connect() } } label: { Text(L("Bağlan", "Connect")).frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent)
-                Button { showPair = true } label: { Image(systemName: "link") }.help(L("TV eşleştir", "Pair a TV"))
-                Menu {
-                    Picker(selection: $tv.lang) {
-                        ForEach(Lang.allCases) { Text($0.label).tag($0) }
-                    } label: { Text(L("Dil", "Language")) }
-                        .pickerStyle(.inline)
-                } label: { Image(systemName: "globe") }
-                    .menuIndicator(.hidden).fixedSize()
-                    .help(L("Dil", "Language"))
-            }
-            .controlSize(.small)
-            .disabled(tv.managingApps)
-        }
-        .padding(10)
-        .background(.background.opacity(0.55), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(RoomTheme.line))
-        .sheet(isPresented: $showPair) { PairSheet() }
     }
 }
 
@@ -377,8 +188,8 @@ struct ConnectHelpView: View {
                           "In **Developer options**, turn on **USB debugging** (on some TVs **Network debugging / Wireless debugging**)."))
                 step(3, L("TV'nin IP adresini bul: **Ayarlar → Ağ ve İnternet →** bağlı ağın ayrıntıları. Mac ile TV aynı ağda olmalı.",
                           "Find the TV's IP: **Settings → Network & Internet →** your network's details. The Mac and TV must be on the same network."))
-                step(4, L("IP'yi sol alttaki kutuya yaz ve **Bağlan**'a bas. TV'de çıkan \"hata ayıklamaya izin ver\" sorusunu **Her zaman izin ver** işaretleyerek onayla.",
-                          "Type the IP in the box at the bottom left and press **Connect**. On the TV, accept the \"Allow debugging?\" prompt and tick **Always allow**."))
+                step(4, L("Kumandanın üstündeki ekrana dokun, IP'yi yaz ve **Bağlan**'a bas. TV'de çıkan \"hata ayıklamaya izin ver\" sorusunu **Her zaman izin ver** işaretleyerek onayla.",
+                          "Tap the display at the top of the remote, type the IP and press **Connect**. On the TV, accept the \"Allow debugging?\" prompt and tick **Always allow**."))
                 step(5, L("TV eşleştirme kodu istiyorsa (Android 11+ Kablosuz hata ayıklama) önce **Eşleştir…**'i kullan, sonra TV'de görünen **IP:bağlantı noktası** ile bağlan.",
                           "If the TV asks for a pairing code (Android 11+ Wireless debugging), use **Pair…** first, then connect with the **IP:port** shown on the TV."))
             }

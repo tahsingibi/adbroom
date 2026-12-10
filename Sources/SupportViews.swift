@@ -23,6 +23,7 @@ struct CoffeeButton: View {
                 .background(RoomTheme.coffee, in: Capsule())
                 .foregroundStyle(.black)
                 .contentShape(Capsule())
+                .fixedSize()
         }
         .buttonStyle(.plain)
         .help("buymeacoffee.com/tahsingibi")
@@ -33,7 +34,7 @@ struct CoffeeButton: View {
 /// The support strip on the About card: a warm yellow glow, a short note and the coffee button.
 struct SupportCard: View {
     var body: some View {
-        HStack(alignment: .center, spacing: 14) {
+        HStack(alignment: .top, spacing: 14) {
             Image(systemName: "cup.and.saucer.fill")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(Color(red: 0.79, green: 0.66, blue: 0))
@@ -45,12 +46,13 @@ struct SupportCard: View {
                 Text(L("Kendi TV'm için yaptım. İşine yarıyorsa bir kahveyle destek olabilirsin; geliştirmeye devam etmemin yakıtı bu.",
                        "I built it for my own TV. If it helps you too, you can support it with a coffee; that's what keeps it going."))
                     .font(.system(size: 12)).foregroundStyle(.secondary)
+                    .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
+                CoffeeButton(compact: true).padding(.top, 8)
             }
-            Spacer(minLength: 8)
-            CoffeeButton(compact: true)
+            Spacer(minLength: 0)
         }
-        .padding(12)
+        .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(RadialGradient(colors: [RoomTheme.coffee.opacity(0.12), .clear],
